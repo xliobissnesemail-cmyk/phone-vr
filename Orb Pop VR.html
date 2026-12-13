@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Orb Pop VR</title>
+<meta name="claude:search" content="Orb Pop VR is a phone game you play with head movement and your hand. Orbs fly in from all around you; tilt your head to look at them or wave a hand at the front camera to pop them. It has a split-screen mode for Cardboard-style VR headsets. Dark space look, similar to simple VR arcade games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#070714;--fg:#f2f0ff;--accent:#5ef2c8;--accent2:#ff5fa2;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:rgba(7,7,20,.82);z-index:5;overflow-y:auto}
+#ui.hide{display:none}
+h1{margin:0;font-size:clamp(34px,9vw,60px);letter-spacing:-.02em;line-height:1}
+h1 span{color:var(--accent2)}
+p{margin:0;max-width:34ch;line-height:1.45;opacity:.85}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 26px;min-width:230px;cursor:pointer;background:var(--accent);color:#04201a}
+button.alt{background:transparent;color:var(--fg);border:2px solid var(--accent2)}
+label{display:flex;gap:8px;align-items:center;opacity:.85;font-size:15px}
+#msg{font-size:14px;color:var(--accent2);min-height:1.2em}
+#cam{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+</style></head>
+<body>
+<div id="ui">
+  <h1>Orb Pop <span>VR</span></h1>
+  <p>Orbs fly in from every direction. Turn your head to look at one and hold your gaze, or wave your hand at the front camera to pop it. Miss 5 and it is over.</p>
+  <label><input type="checkbox" id="handOn" checked> Hand tracking (front camera)</label>
+  <button id="play">Play on screen</button>
+  <button id="vr" class="alt">Play in VR headset (split screen)</button>
+  <div id="msg"></div>
+  <p id="best" style="font-size:14px"></p>
+</div>
+<video id="cam" playsinline muted></video>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var W=innerWidth,H=innerHeight,stereo=false,running=false,gyro=false,score=0,lives=5,orbs=[],spawnT=0,last=0,best=0;
+try{best=+localStorage.getItem('orbpop-best')||0}catch(e){}
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(renderer.domElement);
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x070714);
+var camera=new THREE.PerspectiveCamera(70,W/H,.1,200);scene.add(camera);
+
+// stars
+var sg=new THREE.BufferGeometry(),sp=[];
+for(var i=0;i<900;i++){
+  var a=Math.random()*6.283,b=Math.acos(2*Math.random()-1),r=80+Math.random()*30;
+  sp.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
+sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xaaaaff,size:.5})));
+// floor grid for orientation
+var grid=new THREE.GridHelper(120,40,0x2a2a66,0x15153a);grid.position.y=-8;scene.add(grid);
+
+// reticle (gaze)
+var ret=new THREE.Mesh(new THREE.RingGeometry(.035,.055,24),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));
+ret.position.set(0,0,-2);ret.renderOrder=10;camera.add(ret);
+// hand cursor
+var hand=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshBasicMaterial({color:0xff5fa2,depthTest:false,transparent:true,opacity:.75}));
+hand.renderOrder=10;hand.visible=false;camera.add(hand);
+// HUD sprite
+var hc=document.createElement('canvas');hc.width=512;hc.height=96;var hx=hc.getContext('2d');
+var htex=new THREE.CanvasTexture(hc);
+var hud=new THREE.Sprite(new THREE.SpriteMaterial({map:htex,depthTest:false,transparent:true}));
+hud.scale.set(2.4,.45,1);hud.position.set(0,1.15,-2.5);hud.renderOrder=11;camera.add(hud);
+function drawHud(){hx.clearRect(0,0,512,96);hx.fillStyle='#f2f0ff';hx.font='bold 44px system-ui,sans-serif';hx.textAlign='center';
+  hx.fillText('Score '+score+'   Lives '+lives,256,62);htex.needsUpdate=true}
+
+// orbs
+var orbGeo=new THREE.SphereGeometry(1,20,20);
+function spawn(){
+  var yaw=Math.random()*6.283,pit=-.3+Math.random()*1.0;
+  var dir=new THREE.Vector3(Math.cos(pit)*Math.sin(yaw),Math.sin(pit),Math.cos(pit)*Math.cos(yaw));
+  var m=new THREE.Mesh(orbGeo,new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(Math.random(),.9,.6),transparent:true}));
+  m.position.copy(dir).multiplyScalar(28);m.userData={dir:dir,g:0,pop:0,speed:2+Math.min(score*.05,3.5)};
+  m.scale.setScalar(1);scene.add(m);orbs.push(m);}
+function kill(i){scene.remove(orbs[i]);orbs[i].material.dispose();orbs.splice(i,1)}
+function pop(o){if(o.userData.pop)return;o.userData.pop=.001;score++;drawHud();if(navigator.vibrate)navigator.vibrate(20)}
+
+// head orientation (gyro)
+var yaw=0,pitch=0,dev={a:0,b:0,g:0},zee=new THREE.Vector3(0,0,1),eu=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+addEventListener('deviceorientation',function(e){if(e.alpha==null)return;gyro=true;dev.a=e.alpha;dev.b=e.beta;dev.g=e.gamma});
+function orient(){
+  if(gyro){var o=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180,d=Math.PI/180;
+    eu.set(dev.b*d,dev.a*d,-dev.g*d,'YXZ');camera.quaternion.setFromEuler(eu);camera.quaternion.multiply(q1);camera.quaternion.multiply(q0.setFromAxisAngle(zee,-o));}
+  else{eu.set(pitch,yaw,0,'YXZ');camera.quaternion.setFromEuler(eu);}}
+// touch look fallback (desktop / no gyro)
+var drag=null;
+addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',function(){drag=null});
+addEventListener('pointermove',function(e){if(!drag||gyro)return;yaw-=(e.clientX-drag.x)*.005;pitch=Math.max(-1.4,Math.min(1.4,pitch-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}});
+
+// hand tracking: camera motion centroid (no external models needed)
+var cam=document.getElementById('cam'),cc=document.createElement('canvas');cc.width=64;cc.height=48;
+var cx=cc.getContext('2d',{willReadFrequently:true}),prev=null,hnd={x:0,y:0,on:false,t:0},camOK=false;
+function startCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject();
+  return navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320,height:240},audio:false}).then(function(s){cam.srcObject=s;return cam.play()}).then(function(){camOK=true});}
+function trackHand(){
+  if(!camOK||cam.readyState<2)return;
+  cx.drawImage(cam,0,0,64,48);var d=cx.getImageData(0,0,64,48).data,g=new Uint8Array(3072),n=0,sx=0,sy=0;
+  for(var i=0;i<3072;i++){g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;
+    if(prev&&Math.abs(g[i]-prev[i])>28){n++;sx+=i%64;sy+=(i/64)|0}}
+  prev=g;
+  if(n>25){var tx=1-(sx/n)/64,ty=(sy/n)/48;// mirror x
+    hnd.x+=((tx*2-1)-hnd.x)*.35;hnd.y+=((1-ty*2)-hnd.y)*.35;hnd.on=true;hnd.t=performance.now()}
+  else if(performance.now()-hnd.t>350)hnd.on=false;}
+
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);camera.aspect=(stereo?W/2:W)/H;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+
+var v=new THREE.Vector3(),fwd=new THREE.Vector3(),tanH=Math.tan(35*Math.PI/180);
+function frame(t){
+  requestAnimationFrame(frame);
+  var dt=Math.min((t-last)/1000||0,.05);last=t;
+  orient();camera.updateMatrixWorld();
+  if(running){
+    trackHand();
+    var hh=tanH*5,hw=hh*camera.aspect;
+    hand.visible=hnd.on;if(hnd.on)hand.position.set(hnd.x*hw,hnd.y*hh,-5);
+    spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.45,1.4-score*.02)}
+    camera.getWorldDirection(fwd);
+    for(var i=orbs.length-1;i>=0;i--){var o=orbs[i],u=o.userData;
+      if(u.pop){u.pop+=dt*4;o.scale.setScalar(1+u.pop*2);o.material.opacity=Math.max(0,1-u.pop);if(u.pop>=1)kill(i);continue}
+      o.position.addScaledVector(u.dir,-u.speed*dt);
+      var len=o.position.length();
+      if(len<2){kill(i);lives--;drawHud();if(navigator.vibrate)navigator.vibrate(80);if(lives<=0)end();continue}
+      // gaze: dwell on orb to pop
+      var ang=fwd.angleTo(o.position);
+      if(ang<.12){u.g+=dt;o.scale.setScalar(1+Math.sin(u.g*20)*.1);if(u.g>.7)pop(o)}else u.g=Math.max(0,u.g-dt);
+      // hand: touch to pop
+      if(hnd.on){v.copy(o.position).project(camera);
+        if(v.z<1){var dx=(v.x-hnd.x)*camera.aspect,dy=v.y-hnd.y;if(dx*dx+dy*dy<.05)pop(o)}}
+    }
+  }
+  if(stereo){renderer.setScissorTest(true);
+    [-1,1].forEach(function(e){camera.translateX(e*.03);var x=e<0?0:W/2;
+      renderer.setViewport(x,0,W/2,H);renderer.setScissor(x,0,W/2,H);renderer.render(scene,camera);camera.translateX(-e*.03)});
+  }else{renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.render(scene,camera)}
+}
+
+var ui=document.getElementById('ui'),msg=document.getElementById('msg'),bestEl=document.getElementById('best');
+function showBest(){bestEl.textContent=best?'Best score: '+best:''}showBest();
+function end(){running=false;if(score>best){best=score;try{localStorage.setItem('orbpop-best',best)}catch(e){}}
+  document.querySelector('h1').innerHTML='Game <span>over</span>';
+  document.querySelector('#ui p').textContent='You popped '+score+' orbs.';showBest();
+  document.getElementById('play').textContent='Play again';ui.classList.remove('hide');}
+function begin(vr){
+  stereo=vr;resize();
+  orbs.forEach(function(o){scene.remove(o)});orbs=[];score=0;lives=5;spawnT=0;drawHud();
+  try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}
+  ui.classList.add('hide');running=true;}
+function launch(vr){
+  msg.textContent='';
+  var go=function(){
+    var wantHand=document.getElementById('handOn').checked;
+    if(wantHand&&!camOK){startCam().then(function(){begin(vr)},function(){msg.textContent='Camera not available, so hand tracking is off. Head look still works.';begin(vr)})}
+    else begin(vr)};
+  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(function(r){if(r!=='granted')msg.textContent='Motion access denied, drag the screen to look instead.';go()},go);
+  }else go();}
+document.getElementById('play').onclick=function(){launch(false)};
+document.getElementById('vr').onclick=function(){launch(true)};
+resize();drawHud();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
