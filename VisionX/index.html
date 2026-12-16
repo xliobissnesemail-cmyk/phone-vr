@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090912">
+  <title>Vision X</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Vision X home">
+        <span class="brand-mark">V<span>X</span></span>
+        <span class="brand-name">VISION <b>X</b><small>VR COMPANION</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-item" data-page="games"><span class="nav-icon">▣</span>Games</button>
+        <button class="nav-item" data-page="store"><span class="nav-icon">◇</span>Store <span class="nav-soon">SOON</span></button>
+        <button class="nav-item" data-page="controllers"><span class="nav-icon">⌘</span>Controllers</button>
+        <button class="nav-item" data-page="headset"><span class="nav-icon">◉</span>Headset</button>
+        <button class="nav-item" data-page="friends"><span class="nav-icon">♧</span>Friends</button>
+        <button class="nav-item" data-page="messages"><span class="nav-icon">✉</span>Messages <span class="nav-soon">DEMO</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">PREFERENCES</div>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+        <button class="nav-item" data-page="profile"><span class="nav-icon">◎</span>Profile</button>
+        <button class="nav-item" data-page="info"><span class="nav-icon">ⓘ</span>Info</button>
+        <button class="profile-mini" type="button" data-page="profile" aria-label="Open your profile">
+          <span class="avatar">VX</span>
+          <span class="profile-mini-copy"><strong>Vision X User</strong><small>Local profile</small></span>
+          <span class="online-dot"></span>
+        </button>
+        <div class="version">VISION X UI · CONCEPT BUILD 0.2</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>VISION X</span><i>/</i><strong id="crumb">Home</strong></div>
+        <div class="top-actions">
+          <span class="connection-pill"><span class="status-dot" id="topStatusDot"></span><span id="topStatus">Headset not connected</span></span>
+          <button class="icon-button" id="notificationsBtn" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+        </div>
+      </header>
+
+      <section class="page active-page" id="page-home">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR VR, YOUR WORLD</div><h1>Welcome back<span class="accent">.</span></h1><p class="subheading">Your Vision X experience starts here.</p></div>
+          <div class="date-chip"><span class="date-spark">✦</span> YOUR VR COMPANION</div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-glow"></div>
+          <div class="hero-copy">
+            <div class="eyebrow light">READY WHEN YOU ARE</div>
+            <h2>Step into<br><span class="gradient-text">another world.</span></h2>
+            <p>Place your phone in your Vision X viewer, connect your controllers, and jump into VR.</p>
+            <button class="primary-button" id="enterVrBtn"><span>◈</span> ENTER VR <b>→</b></button>
+            <div class="hero-footnote"><span class="pulse-dot"></span> VR preview mode available</div>
+          </div>
+          <div class="headset-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="headset">
+              <div class="headset-strap"></div><div class="headset-body"><div class="lens left-lens"></div><div class="lens right-lens"></div><div class="nose-cut"></div><div class="headset-highlight"></div></div>
+            </div>
+            <div class="floating-tag tag-top">VISION X <span>01</span></div>
+            <div class="floating-tag tag-bottom"><i></i> IMMERSIVE READY</div>
+          </div>
+          <div class="hero-grid"></div>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">DEVICE OVERVIEW</div><h2>Your setup</h2></div><button class="text-button" data-goto="headset">Manage devices <span>→</span></button></div>
+        <div class="device-grid">
+          <article class="device-card">
+            <div class="device-card-top"><div class="device-icon headset-icon">◉</div><span class="device-state" id="headsetState"><i></i> Not connected</span></div>
+            <h3>Vision X Viewer</h3><p class="muted">Phone VR headset</p>
+            <div class="device-detail"><span>Connection</span><strong id="headsetConnection">Not connected</strong></div>
+            <button class="outline-button full-button" id="connectHeadsetBtn">Connect headset</button>
+          </article>
+          <article class="device-card">
+            <div class="device-card-top"><div class="device-icon controller-icon">⌘</div><span class="device-state" id="controllerState"><i></i> 0 of 2 connected</span></div>
+            <h3>Vision X Controllers</h3><p class="muted">Wireless motion controllers</p>
+            <div class="controller-batteries"><div><span>LEFT</span><strong id="leftBattery">—</strong><div class="battery-track"><i id="leftBatteryBar"></i></div></div><div><span>RIGHT</span><strong id="rightBattery">—</strong><div class="battery-track"><i id="rightBatteryBar"></i></div></div></div>
+            <button class="outline-button full-button" data-goto="controllers">Manage controllers</button>
+          </article>
+          <article class="device-card quick-card">
+            <div class="device-card-top"><div class="device-icon quick-icon">✧</div><span class="tiny-label">QUICK ACCESS</span></div>
+            <h3>Make it yours</h3><p class="muted">Adjust your Vision X experience.</p>
+            <button class="quick-link" data-goto="settings">App preferences <span>↗</span></button>
+            <button class="quick-link" data-goto="profile">Your profile <span>↗</span></button>
+          </article>
+        </div>
+
+        <div class="section-heading games-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Recently played</h2></div><button class="text-button" data-goto="games">View library <span>→</span></button></div>
+        <div class="recent-grid">
+          <article class="game-card game-one"><div class="game-art art-one"><span class="art-orb"></span><span class="art-mountain"></span></div><div class="game-info"><div><h3>Neon Drift</h3><p>Arcade · Playable</p></div><button class="play-button" data-game="Neon Drift" aria-label="Open Neon Drift">▶</button></div></article>
+          <article class="game-card game-two"><div class="game-art art-two"><span class="forest-moon"></span><span class="forest-trees"></span></div><div class="game-info"><div><h3>Forest Worlds</h3><p>Exploration · Playable</p></div><button class="play-button" data-game="Forest Worlds" aria-label="Open Forest Worlds">▶</button></div></article>
+          <article class="game-card game-three"><div class="game-art art-three"><span class="space-planet"></span><span class="space-ring"></span></div><div class="game-info"><div><h3>Orbit Run</h3><p>Adventure · Playable</p></div><button class="play-button" data-game="Orbit Run" aria-label="Open Orbit Run">▶</button></div></article>
+        </div>
+        <footer class="footer-note">VISION X <span>·</span> BUILT FOR YOUR NEXT WORLD</footer>
+      </section>
+
+      <section class="page" id="page-games">
+        <div id="gamesLibraryView">
+          <div class="eyebrow">YOUR LIBRARY</div><h1>Games<span class="accent">.</span></h1><p class="subheading">Your VR collection, all in one place.</p>
+          <div class="library-banner"><div><span class="eyebrow light">DISCOVER YOUR NEXT FAVORITE</span><h2>Find your next<br><span class="gradient-text">adventure.</span></h2><p>Game downloads will be available when the Vision X platform is connected.</p></div><div class="banner-symbol">◇</div></div>
+          <div class="section-heading"><div><div class="eyebrow">COLLECTION</div><h2>Demo library</h2></div><span class="tiny-label" id="gameCount">3 EXPERIENCES</span></div>
+          <div class="game-tools">
+            <label class="game-search"><span>⌕</span><input id="gameSearch" type="search" placeholder="Search your library..." aria-label="Search games"></label>
+            <div class="game-filters" role="group" aria-label="Filter games by category">
+              <button class="filter-chip active" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter-chip" data-filter="arcade" aria-pressed="false">Arcade</button>
+              <button class="filter-chip" data-filter="exploration" aria-pressed="false">Exploration</button>
+              <button class="filter-chip" data-filter="adventure" aria-pressed="false">Adventure</button>
+            </div>
+          </div>
+          <div class="recent-grid library-grid" id="gamesLibrary">
+            <article class="game-card library-game" data-title="Neon Drift" data-category="arcade"><div class="game-art art-one"><span class="art-orb"></span><span class="art-mountain"></span></div><div class="game-info"><div><h3>Neon Drift</h3><p>Arcade · Playable</p></div><button class="play-button" data-game="Neon Drift" aria-label="View Neon Drift details">↗</button></div></article>
+            <article class="game-card library-game" data-title="Forest Worlds" data-category="exploration"><div class="game-art art-two"><span class="forest-moon"></span><span class="forest-trees"></span></div><div class="game-info"><div><h3>Forest Worlds</h3><p>Exploration · Playable</p></div><button class="play-button" data-game="Forest Worlds" aria-label="View Forest Worlds details">↗</button></div></article>
+            <article class="game-card library-game" data-title="Orbit Run" data-category="adventure"><div class="game-art art-three"><span class="space-planet"></span><span class="space-ring"></span></div><div class="game-info"><div><h3>Orbit Run</h3><p>Adventure · Playable</p></div><button class="play-button" data-game="Orbit Run" aria-label="View Orbit Run details">↗</button></div></article>
+          </div>
+          <div class="games-empty" id="gamesEmpty" hidden><strong>No games found</strong><p>Try another search or choose a different category.</p><button class="outline-button" id="clearGameFilters">Clear filters</button></div>
+          <p class="library-disclaimer">Play these in your browser. For VR, open a game, tap VR MODE, and put your phone in the Vision X Viewer.</p>
+        </div>
+
+        <section class="game-detail-view" id="gameDetailView" hidden aria-labelledby="detailTitleText">
+          <button class="back-link" id="backToGames">← Back to library</button>
+          <div class="game-detail-layout">
+            <div class="game-detail-art art-one" id="detailArt" aria-label="Game concept artwork"><span class="art-orb"></span><span class="art-mountain"></span><span class="artwork-label">VISION X GAME ART</span></div>
+            <div class="game-detail-copy">
+              <div class="detail-kicker"><span class="detail-category" id="detailCategory">ARCADE</span><span class="detail-status">PLAYABLE</span></div>
+              <h1><span id="detailTitleText">Neon Drift</span><span class="accent">.</span></h1>
+              <p class="detail-description" id="detailDescription"></p>
+              <div class="detail-facts"><div><span>EXPERIENCE TYPE</span><strong id="detailType">Arcade</strong></div><div><span>AVAILABILITY</span><strong>Play in browser</strong></div><div><span>VR SUPPORT</span><strong>Phone VR viewer</strong></div></div>
+              <h3 class="detail-section-title">What to expect</h3>
+              <ul class="detail-feature-list" id="detailFeatures"></ul>
+              <button class="primary-button" id="launchGamePreview">PLAY NOW <b>→</b></button>
+              <p class="detail-note">Runs in your browser. For VR, choose VR MODE and slide your phone into the Vision X Viewer.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="page-store">
+        <div class="eyebrow">VISION X DISCOVERY</div><h1>Store<span class="accent">.</span></h1><p class="subheading">Explore new experiences for your headset.</p>
+        <div class="empty-state"><div class="empty-icon">◇</div><h2>The store is coming</h2><p>The Vision X store will let you browse and discover compatible VR experiences. This demo screen is a placeholder for now.</p><button class="outline-button" data-goto="games">Explore demo library</button></div>
+      </section>
+
+      <section class="page" id="page-controllers">
+        <div class="eyebrow">WIRELESS ACCESSORIES</div><h1>Controllers<span class="accent">.</span></h1><p class="subheading">Connect and manage your two Vision X controllers.</p>
+        <div class="controller-panel">
+          <div class="controller-visual"><div class="controller-shape left-controller"><span class="stick"></span><span class="buttons">●<br>●</span></div><div class="controller-shape right-controller"><span class="stick"></span><span class="buttons">●<br>●</span></div><div class="controller-caption">VISION X MOTION CONTROLLERS</div></div>
+          <div class="controller-connect"><div class="eyebrow">PAIRING STATUS</div><h2>Bring your hands<br>into the game.</h2><p>Pair each controller with your phone to use it in supported Vision X experiences.</p><div class="controller-row"><span class="controller-mini">L</span><div><strong>Left controller</strong><small id="leftStatus">Not connected</small></div><span class="row-status" id="leftRowStatus">OFFLINE</span></div><div class="controller-row"><span class="controller-mini">R</span><div><strong>Right controller</strong><small id="rightStatus">Not connected</small></div><span class="row-status" id="rightRowStatus">OFFLINE</span></div><button class="primary-button" id="pairControllersBtn">⌘ &nbsp; Pair controllers</button><p class="fine-print">Demo pairing only. Real Bluetooth pairing requires compatible controller hardware and a native mobile app or supported browser.</p></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-headset">
+        <div class="eyebrow">YOUR VIEWER</div><h1>Headset<span class="accent">.</span></h1><p class="subheading">Manage your phone-based Vision X VR viewer.</p>
+        <div class="settings-panel">
+          <div class="settings-row"><div class="setting-icon">◉</div><div class="setting-copy"><strong>Vision X Viewer</strong><small>Phone-based VR headset</small></div><span class="device-state" id="headsetPageState"><i></i> Not connected</span></div>
+          <div class="settings-row"><div class="setting-icon">▣</div><div class="setting-copy"><strong>Phone orientation</strong><small>Motion sensor access for looking around</small></div><span class="setting-value" id="motionState">Not checked</span></div>
+          <div class="settings-row"><div class="setting-icon">◫</div><div class="setting-copy"><strong>Viewer setup</strong><small>Center your phone and adjust the lenses</small></div><button class="small-action" id="viewerSetupBtn">Setup guide</button></div>
+          <div class="settings-row"><div class="setting-icon">⌁</div><div class="setting-copy"><strong>Connection</strong><small>Demo connection state</small></div><button class="small-action" id="headsetTogglePage">Connect</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-friends">
+        <div class="eyebrow">PLAY TOGETHER</div><h1>Friends<span class="accent">.</span></h1><p class="subheading">Your VR community will live here.</p>
+        <div class="empty-state"><div class="empty-icon">♧</div><h2>Your circle starts here</h2><p>Friend requests, online status, and multiplayer invites will appear here once Vision X accounts and online services are added.</p><button class="outline-button" data-goto="profile">View your profile</button></div>
+      </section>
+
+      <section class="page" id="page-messages">
+        <div class="eyebrow">SOCIAL SPACE · LOCAL DEMO</div><h1>Messages<span class="accent">.</span></h1><p class="subheading">Chat with demo friends. Messages are stored in this browser only.</p>
+        <div class="vx-chat-shell"><aside class="vx-chat-sidebar"><div class="vx-chat-title">Conversations</div><input id="vxDmSearch" class="vx-search-input" placeholder="Find a friend..." aria-label="Find a friend"><div id="vxDmContacts" class="vx-dm-contacts"></div></aside><section class="vx-chat-main"><div id="vxDmHeader" class="vx-chat-header"><div class="vx-chat-placeholder">Select a friend to start chatting</div></div><div id="vxDmMessages" class="vx-chat-messages"><div class="vx-chat-welcome"><div class="vx-chat-orb">VX</div><strong>Your conversations live here.</strong><span>Choose someone from the left to open a demo chat.</span></div></div><form id="vxDmForm" class="vx-chat-composer"><input id="vxDmInput" autocomplete="off" placeholder="Select a friend first..." disabled><button id="vxDmSend" type="submit" disabled>Send ↗</button></form></section></div>
+        <p class="vx-demo-disclaimer">Demo chat is local to this browser. Other people cannot see messages until a backend is connected.</p>
+      </section>
+      <section class="page" id="page-settings">
+        <div class="eyebrow">MAKE IT YOURS</div><h1>Settings<span class="accent">.</span></h1><p class="subheading">Customize the Vision X app experience.</p>
+        <div class="settings-panel">
+          <div class="settings-row"><div class="setting-icon">✦</div><div class="setting-copy"><strong>Accent glow</strong><small>Use the purple and blue Vision X theme</small></div><label class="switch"><input type="checkbox" id="glowToggle" checked><span></span></label></div>
+          <div class="settings-row"><div class="setting-icon">⌁</div><div class="setting-copy"><strong>Interface sounds</strong><small>Play sounds for app interactions</small></div><label class="switch"><input type="checkbox" id="soundToggle"><span></span></label></div>
+          <div class="settings-row"><div class="setting-icon">◉</div><div class="setting-copy"><strong>Motion access</strong><small>Allow device orientation for VR preview</small></div><button class="small-action" id="motionBtn">Check access</button></div>
+          <div class="settings-row"><div class="setting-icon">ⓘ</div><div class="setting-copy"><strong>About Vision X</strong><small>Concept build 0.2 · Companion app prototype</small></div><span class="setting-value">v0.2</span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="eyebrow">YOUR ACCOUNT</div><h1>Profile<span class="accent">.</span></h1><p class="subheading">Your Vision X identity.</p>
+        <div class="profile-card"><div class="profile-avatar">VX</div><h2>Vision X User</h2><p>Local demo profile</p><span class="profile-tag">VISION X MEMBER</span></div>
+      </section>
+
+      <section class="page" id="page-info">
+        <div class="eyebrow">VISION X</div><h1>Info<span class="accent">.</span></h1><p class="subheading">About this project.</p>
+        <div class="vx-info-card"><div class="vx-info-mark">V<span>X</span></div><div class="eyebrow">LEGAL</div><h2>VISION X — OFFICIAL OWNERSHIP NOTICE</h2><p>All rights are owned by Vision X and its CEO, Virex.</p><p>Unauthorized copying, redistribution, or use of Vision X branding, designs, or original content is prohibited. Violations may result in legal action where permitted by law.</p></div>
+      </section>
+    </main>
+  <div class="vx-player" id="gamePlayer" hidden><iframe id="gameFrame" title="Vision X game" allow="accelerometer; gyroscope; fullscreen; xr-spatial-tracking; autoplay; camera"></iframe></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="modal-symbol" id="modalSymbol">✦</div><div class="eyebrow">VISION X</div><h2 id="modalTitle">Notice</h2><p id="modalText"></p><button class="primary-button modal-ok" id="modalOk">GOT IT <b>→</b></button></div>
+  </div>
+  <div class="vr-overlay" id="vrOverlay">
+    <div class="vr-top"><span class="brand-mark small-mark">V<span>X</span></span><span id="vrOverlayLabel">VISION X · VR PREVIEW</span><button id="exitVrBtn">EXIT VR ×</button></div>
+    <div class="vr-center"><div class="vr-ring"></div><div class="vr-window"><div class="eyebrow">WELCOME TO YOUR WORLD</div><h1><span id="vrOverlayTitle">Vision X</span><span class="accent">.</span></h1><p id="vrOverlayDescription">This is a preview of the phone-based VR home environment.</p><div class="vr-shortcuts" id="vrShortcuts"><button data-vr-action="Games">▣<span>Games</span></button><button data-vr-action="Controllers">⌘<span>Controllers</span></button><button data-vr-action="Settings">⚙<span>Settings</span></button></div></div></div>
+    <div class="vr-bottom"><span><i class="pulse-dot"></i> VR PREVIEW ACTIVE</span><span>Move your phone to look around when motion access is supported</span></div>
+  </div>
+  <script src="script.js"></script>
+<div id="vxCallOverlay" class="vx-call-overlay" hidden><div class="vx-call-card"><div class="vx-call-top"><span class="vx-call-label">VISION X · DEMO CALL</span><button id="vxCallClose" class="vx-call-close" aria-label="Close call">×</button></div><div id="vxCallAvatar" class="vx-call-avatar">VX</div><h2 id="vxCallName">Friend</h2><p id="vxCallStatus">Calling…</p><div class="vx-call-controls"><button id="vxCallMute" class="vx-call-control">🎙<small>Mute</small></button><button id="vxCallEnd" class="vx-call-end">☎<small>End call</small></button><button id="vxCallCam" class="vx-call-control">▣<small>Camera off</small></button></div><p class="vx-call-note">This is a visual call simulation. It does not connect microphones, cameras, or other users.</p></div></div>
+<script src="social-demo.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="vx-cloud.js"></script>
+</body>
+</html>
+<!-- Vision X platform features (prototype UI) -->
+<div class="vx-auth-backdrop" id="vxAuth" hidden>
+  <div class="vx-auth-card"><div class="vx-auth-logo">V<span>X</span></div><p class="eyebrow">VISION X ACCOUNT</p><h2 id="vxAuthTitle">Welcome back.</h2><p class="vx-auth-sub" id="vxAuthSub">Sign in to your Vision X profile.</p>
+    <form id="vxAuthForm"><label>Username<input id="vxAuthName" autocomplete="username" placeholder="Your username" required></label><label>Password<input id="vxAuthPassword" type="password" autocomplete="current-password" placeholder="Password" required minlength="6"></label><button class="primary-button" type="submit" id="vxAuthSubmit">SIGN IN <b>→</b></button></form>
+    <button class="vx-auth-switch" id="vxAuthSwitch">New here? Create an account</button><button class="vx-auth-guest" id="vxGuest">Continue in local demo</button><p class="vx-auth-note">Demo sign-in only. Passwords are not saved. Secure accounts will require backend authentication.</p>
+  </div>
+</div>
